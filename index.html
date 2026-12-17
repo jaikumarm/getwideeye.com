@@ -1,544 +1,373 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WideEye — The image viewer for ultrawide displays</title>
-  <meta name="description" content="A hyper-minimal, ultrawide-optimized native macOS image viewer. Multi-pane layouts, keyboard-driven, privacy-first.">
-  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-  <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WideEye · Image viewer for ultrawide displays</title>
+  <meta name="description" content="A fast native macOS image viewer that fills 21:9 screens with 1, 2, 3, or 5 panes. Keyboard driven and completely offline.">
+  <meta name="theme-color" content="#070A0F">
+  <link rel="canonical" href="https://getwideeye.com/">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 
-  <meta property="og:title" content="WideEye">
-  <meta property="og:description" content="The image viewer for ultrawide displays.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="WideEye">
+  <meta property="og:title" content="WideEye · Image viewer for ultrawide displays">
+  <meta property="og:description" content="A fast native macOS image viewer that fills 21:9 screens with 1, 2, 3, or 5 panes. Keyboard driven and completely offline.">
   <meta property="og:image" content="https://getwideeye.com/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:type" content="image/png">
-  <meta property="og:image:alt" content="WideEye — the image viewer for ultrawide displays.">
-  <meta property="og:url" content="https://getwideeye.com">
+  <meta property="og:image:alt" content="WideEye multi-pane image viewer for ultrawide macOS displays.">
+  <meta property="og:url" content="https://getwideeye.com/">
   <meta name="twitter:card" content="summary_large_image">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="we-styles.css">
-
-  <style>
-    :root {
-      --bg: #0a0a0a;
-      --bg-1: #111;
-      --bg-2: #161616;
-      --fg: #f5f5f5;
-      --fg-2: #c8c8c8;
-      --muted: #8a8a8a;
-      --muted-2: #5a5a5a;
-      --line: #1f1f1f;
-      --line-2: #2a2a2a;
-      --accent: #e8a87c;
-      --accent-2: #f4c8a4;
-      --max-narrow: 920px;
-      --max: 1320px;
-      --max-wide: 1520px;
-      --pane-gap: 14px;
-    }
-    * { box-sizing: border-box; }
-    html, body {
-      margin: 0; padding: 0;
-      background: var(--bg);
-      color: var(--fg);
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
-      font-size: 16px;
-      line-height: 1.55;
-      -webkit-font-smoothing: antialiased;
-      text-rendering: optimizeLegibility;
-      overflow-x: hidden;
-    }
-    body { font-feature-settings: "ss01", "cv11"; }
-
-    .mono { font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace; }
-    .serif { font-family: "Instrument Serif", "Iowan Old Style", Georgia, serif; font-style: italic; font-weight: 400; }
-
-    .wrap { max-width: var(--max); margin: 0 auto; padding: 0 32px; }
-    .wrap-narrow { max-width: var(--max-narrow); margin: 0 auto; padding: 0 32px; }
-    .wrap-wide { max-width: var(--max-wide); margin: 0 auto; padding: 0 32px; }
-
-    .eyebrow {
-      font-family: "JetBrains Mono", ui-monospace, monospace;
-      font-size: 11px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--muted);
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .eyebrow::before {
-      content: "";
-      display: inline-block;
-      width: 18px;
-      height: 1px;
-      background: var(--muted-2);
-    }
-
-    a { color: var(--fg); text-decoration: none; }
-    a:hover { color: var(--accent); }
-
-    kbd {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-family: "JetBrains Mono", ui-monospace, monospace;
-      font-size: 11px;
-      line-height: 1;
-      padding: 6px 8px;
-      min-width: 24px;
-      background: #161616;
-      border: 1px solid var(--line-2);
-      border-bottom-width: 2px;
-      border-radius: 6px;
-      color: var(--fg);
-    }
-
-    /* ───────── Header ───────── */
-    header.site {
-      position: sticky; top: 0; z-index: 50;
-      padding: 18px 0;
-      backdrop-filter: blur(20px) saturate(120%);
-      -webkit-backdrop-filter: blur(20px) saturate(120%);
-      background: rgba(10,10,10,0.6);
-      border-bottom: 1px solid var(--line);
-    }
-    header.site .row {
-      max-width: var(--max-wide);
-      margin: 0 auto;
-      padding: 0 32px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 24px;
-    }
-    .brand {
-      display: flex; align-items: center; gap: 10px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-    .brand img { width: 24px; height: 24px; border-radius: 6px; }
-    header nav {
-      display: flex; gap: 28px;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 12px;
-      color: var(--muted);
-    }
-    header nav a { color: var(--muted); }
-    header nav a:hover { color: var(--fg); }
-
-    /* ───────── Hero — split layout ───────── */
-    .hero { padding: 24px 0 12px; position: relative; overflow: hidden; }
-    .hero-inner {
-      position: relative; z-index: 1;
-      max-width: var(--max);
-      margin: 0 auto;
-      padding: 0 32px;
-      display: grid;
-      grid-template-columns: minmax(320px, 0.85fr) minmax(0, 1.15fr);
-      gap: 40px;
-      align-items: center;
-    }
-    .hero-copy { text-align: left; }
-    .hero h1 {
-      font-size: clamp(36px, 4.2vw, 60px);
-      line-height: 0.98;
-      letter-spacing: -0.04em;
-      font-weight: 600;
-      margin: 12px 0 0;
-    }
-    .hero h1 .serif { font-size: 1.05em; letter-spacing: -0.02em; color: var(--accent); }
-    .hero .tag {
-      max-width: 440px;
-      margin: 12px 0 0;
-      font-size: 15px;
-      line-height: 1.45;
-      color: var(--fg-2);
-    }
-    .hero .tag em { color: var(--muted); font-style: normal; }
-    .hero-actions {
-      margin-top: 18px;
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-    .hero::before {
-      content: "";
-      position: absolute; inset: 0;
-      background: radial-gradient(ellipse 1200px 600px at 50% 20%, color-mix(in oklab, var(--accent) 8%, transparent), transparent 60%);
-      pointer-events: none;
-      opacity: 0.7;
-    }
-
-    .btn {
-      font-family: "Inter", sans-serif;
-      font-size: 14px;
-      font-weight: 500;
-      letter-spacing: -0.005em;
-      padding: 13px 22px;
-      border-radius: 999px;
-      border: 1px solid transparent;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      text-decoration: none;
-      display: inline-flex; align-items: center; gap: 8px;
-    }
-    .btn-primary { background: var(--fg); color: #0a0a0a; }
-    .btn-primary:hover { background: var(--accent-2); color: #0a0a0a; }
-    .btn-ghost { background: transparent; color: var(--fg); border-color: var(--line-2); }
-    .btn-ghost:hover { border-color: var(--muted); color: var(--fg); }
-    .btn .mono { font-size: 11px; opacity: 0.6; }
-    .btn-disabled {
-      background: transparent; color: var(--muted);
-      border-color: var(--line-2);
-      cursor: default;
-    }
-
-    /* ───────── Sections ───────── */
-    section.block {
-      padding: 40px 0;
-      border-top: 1px solid var(--line);
-      position: relative;
-    }
-    section.block.tight { padding: 28px 0; }
-    .sec-head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 32px;
-      margin-bottom: 24px;
-      flex-wrap: wrap;
-    }
-    .sec-head h2 {
-      font-size: clamp(26px, 3vw, 36px);
-      letter-spacing: -0.03em;
-      line-height: 1.05;
-      font-weight: 600;
-      margin: 6px 0 0;
-      max-width: 720px;
-    }
-    .sec-head h2 .serif { color: var(--accent); }
-    .sec-head .lead { color: var(--muted); max-width: 380px; font-size: 15px; line-height: 1.55; }
-
-    /* ───────── Footer ───────── */
-    footer.site {
-      padding: 22px 0;
-      border-top: 1px solid var(--line);
-      color: var(--muted);
-      font-size: 13px;
-    }
-    footer.site .row.mini {
-      max-width: var(--max-wide);
-      margin: 0 auto;
-      padding: 0 32px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 24px;
-      flex-wrap: wrap;
-    }
-    .footer-brand { display: flex; align-items: center; gap: 10px; }
-    .footer-brand img { width: 22px; height: 22px; border-radius: 6px; }
-    .footer-brand b { font-size: 14px; font-weight: 600; color: var(--fg); }
-    .footer-links { display: flex; gap: 22px; font-size: 12px; }
-    .footer-links a { color: var(--muted); }
-    .footer-links a:hover { color: var(--accent); }
-
-    .accent { color: var(--accent); }
-
-    @media (max-width: 900px) {
-      .hero-inner { grid-template-columns: 1fr; gap: 24px; text-align: center; }
-      .hero-copy { text-align: center; }
-      .hero .tag { margin-left: auto; margin-right: auto; }
-      .hero-actions { justify-content: center; }
-      header nav { display: none; }
-    }
-    @media (max-width: 720px) {
-      .hero { padding: 16px 0 8px; }
-      section.block { padding: 32px 0; }
-    }
-  </style>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/site.js"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "WideEye",
+    "operatingSystem": "macOS",
+    "applicationCategory": "PhotographyApplication",
+    "url": "https://getwideeye.com/",
+    "image": "https://getwideeye.com/og-image.png",
+    "description": "A fast native macOS image viewer that fills 21:9 screens with 1, 2, 3, or 5 panes. Keyboard driven and completely offline."
+  }
+  </script>
 </head>
-<body>
+<body class="home-body">
+  <div id="top-sentinel" aria-hidden="true"></div>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-<header class="site">
-  <div class="row">
-    <a href="/" class="brand">
-      <img src="icon.png" alt="">
-      WideEye
-    </a>
-    <nav>
-      <a href="#features">Features</a>
-      <a href="#manifesto">Boundaries</a>
-      <a href="#shortcuts">Shortcuts</a>
-      <a href="/privacy.html">Privacy</a>
-    </nav>
-  </div>
-</header>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/" aria-current="page">
+        <img src="/icon-96.png" width="28" height="28" alt="">
+        WideEye
+      </a>
+      <nav class="header-nav" aria-label="Main">
+        <a href="/shortcuts.html">Shortcuts</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/support.html">Support</a>
+      </nav>
+    </div>
+  </header>
 
-<main>
-
-  <!-- ───────── Hero ───────── -->
-  <section class="hero">
-    <div class="hero-inner">
-      <div class="hero-copy">
-        <span class="eyebrow">For ultrawide displays&nbsp;·&nbsp;21:9 and beyond</span>
-        <h1>Five panes.<br><span class="serif">One</span> arrow key.</h1>
-        <p class="tag">A hyper-minimal native macOS image viewer for ultrawide displays. Multi-pane layouts, keyboard-driven, <em>privacy-first by design.</em></p>
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="shell hero-copy">
+        <h1 id="hero-title">Built for ultrawide displays.</h1>
+        <p class="hero-lede">A fast native macOS image viewer that fills 21:9 screens with 1, 2, 3, or 5 panes. Keyboard driven and completely offline.</p>
         <div class="hero-actions">
-          <!-- When the app ships on the Mac App Store, replace the disabled span with:
-               <a class="btn btn-primary" href="https://apps.apple.com/app/idXXXXXXXXX">
-                 <span>Get it on the Mac App Store</span><span class="mono">↗</span>
-               </a> -->
-          <span class="btn btn-disabled">
-            <span>Coming soon</span>
-            <span class="mono">↗</span>
-          </span>
-          <a class="btn btn-ghost" href="#features">
-            <span>See features</span>
-            <span class="mono">↓</span>
-          </a>
+          <!-- When the app ships on the Mac App Store, replace the mailto link with:
+               <a class="cta-btn" href="https://apps.apple.com/app/idXXXXXXXXX">Get it on the Mac App Store</a> -->
+          <a class="cta-btn" href="mailto:support@getwideeye.com?subject=WideEye%20launch%20updates&amp;body=Let%20me%20know%20when%20WideEye%20launches%20on%20the%20Mac%20App%20Store.">Get notified at launch</a>
         </div>
+        <p class="hero-note">Coming soon on the Mac App Store for macOS.</p>
       </div>
 
-      <div class="hero-stage" style="margin:0;padding:0;max-width:none">
-        <div class="we-app">
-          <div class="we-screenshot-stack">
-            <picture><source srcset="pane-1panel.avif" type="image/avif"><img class="we-screenshot" src="pane-1panel.jpg" alt="1-pane layout" data-n="1" data-active="false" draggable="false"></picture>
-            <picture><source srcset="pane-2panel.avif" type="image/avif"><img class="we-screenshot" src="pane-2panel.jpg" alt="2-pane layout" data-n="2" data-active="false" draggable="false"></picture>
-            <picture><source srcset="pane-3panel.avif" type="image/avif"><img class="we-screenshot" src="pane-3panel.jpg" alt="3-pane layout" data-n="3" data-active="true" draggable="false"></picture>
-            <picture><source srcset="pane-5panel.avif" type="image/avif"><img class="we-screenshot" src="pane-5panel.jpg" alt="5-pane layout" data-n="5" data-active="false" draggable="false"></picture>
-          </div>
-        </div>
-        <div class="hero-try mono">
-          <span style="opacity:0.55">Try:</span>
-          <span style="display:inline-flex;gap:6px;align-items:center">
-            Press
-            <button class="hero-try-key" data-n="1"><kbd>1</kbd></button>
-            <button class="hero-try-key" data-n="2"><kbd>2</kbd></button>
-            <button class="hero-try-key" data-n="3" data-active="true"><kbd>3</kbd></button>
-            <button class="hero-try-key" data-n="5"><kbd>5</kbd></button>
-          </span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ───────── Features ───────── -->
-  <section class="block" id="features">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2>A strict viewer.<br><span class="serif">Sharp, fast, keyboard-driven.</span></h2>
-      </div>
-
-      <div class="feat-grid">
-        <!-- Large showcase: multi-pane mini demo -->
-        <div class="feat-card large">
-          <h3 class="feat-title">1, 2, 3, or 5 panes.<br>Switch with one key.</h3>
-          <p class="feat-desc">Three-pane is the default — adjacent context where ultrawide gives you the room. Press <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>5</kbd> to swap layouts instantly. No menus, no settings panels.</p>
-          <div class="feat-visual">
-            <div class="mini-pane-wrap">
-              <picture><source srcset="pane-1panel.avif" type="image/avif"><img class="mini-pane-img" src="pane-1panel.jpg" alt="1-pane" data-n="1" data-active="false" draggable="false"></picture>
-              <picture><source srcset="pane-2panel.avif" type="image/avif"><img class="mini-pane-img" src="pane-2panel.jpg" alt="2-pane" data-n="2" data-active="false" draggable="false"></picture>
-              <picture><source srcset="pane-3panel.avif" type="image/avif"><img class="mini-pane-img" src="pane-3panel.jpg" alt="3-pane" data-n="3" data-active="true" draggable="false"></picture>
-              <picture><source srcset="pane-5panel.avif" type="image/avif"><img class="mini-pane-img" src="pane-5panel.jpg" alt="5-pane" data-n="5" data-active="false" draggable="false"></picture>
-              <div class="mini-pane-label mono">3-pane</div>
+      <div class="stage-shell we-stage-wrap">
+        <div id="we-stage" class="we-window" tabindex="0" aria-label="Interactive WideEye preview. Press 1, 2, 3, or 5 to switch panes, arrows to navigate, I for EXIF, B for thumbnails, P for slideshow, or F for fullscreen.">
+          <div class="we-titlebar">
+            <div class="we-traffic" aria-hidden="true">
+              <span></span><span></span><span></span>
             </div>
+            <span class="we-titlebar-center">WideEye · Iceland</span>
+            <span id="we-titlebar-status" class="we-titlebar-right" aria-live="polite"></span>
           </div>
-          <div class="feat-credit mono">
-            <a href="/credits.html">Photos: Unsplash credits&nbsp;↗</a>
-          </div>
-        </div>
 
-        <!-- Keyboard — tall left column -->
-        <div class="feat-card tall">
-          <h3 class="feat-title">Every action,<br>on the keyboard.</h3>
-          <p class="feat-desc">Arrow keys, space, jump-by-ten, fullscreen, slideshow, EXIF. Your hands never leave home row.</p>
-          <div class="feat-visual">
-            <div class="kbd-demo">
-              <div class="kbd-demo-row"><span>Navigate</span><span class="keys"><kbd>←</kbd><kbd>→</kbd></span></div>
-              <div class="kbd-demo-row"><span>Slideshow</span><span class="keys"><kbd>Space</kbd></span></div>
-              <div class="kbd-demo-row"><span>EXIF inspector</span><span class="keys"><kbd>I</kbd></span></div>
-              <div class="kbd-demo-row"><span>Fullscreen</span><span class="keys"><kbd>F</kbd></span></div>
-              <div class="kbd-demo-row"><span>Pane count</span><span class="keys"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>5</kbd></span></div>
-            </div>
-          </div>
-        </div>
+          <div id="we-viewport" class="we-viewport" data-panes="3">
+            <div id="we-panes" class="we-panes"></div>
 
-        <!-- Right column stack: EXIF + two small -->
-        <div class="feat-card">
-          <h3 class="feat-title">Inspection, not editing.</h3>
-          <p class="feat-desc">Camera, lens, exposure, ISO, focal length, location. Hit <kbd>I</kbd> to toggle. WideEye does not modify your files.</p>
-          <div class="feat-visual">
-            <div class="exif-demo">
-              <div class="row"><span>Camera</span><span class="v">Sony α7R V</span></div>
-              <div class="row"><span>Lens</span><span class="v">FE 16-35mm GM</span></div>
-              <div class="row"><span>Focal</span><span class="v">24mm</span></div>
-              <div class="row"><span>ISO</span><span class="v">100</span></div>
-              <div class="row"><span>Aperture</span><span class="v">ƒ/11</span></div>
-              <div class="row"><span>Shutter</span><span class="v">30 s</span></div>
-              <div class="row"><span>Location</span><span class="v">Hvítserkur, IS</span></div>
-              <div class="row"><span>Captured</span><span class="v">2025-09-14</span></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="feat-card small">
-          <h3 class="feat-title">Slideshow with shuffle</h3>
-          <p class="feat-desc">Plays at your pace. Header pill shows what's on without breaking the frame.</p>
-        </div>
-        <div class="feat-card small">
-          <h3 class="feat-title">Drop a folder, you're in</h3>
-          <p class="feat-desc">Drag onto the Dock icon, or <kbd>⌘O</kbd>. WideEye scans and starts showing.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ───────── Manifesto ───────── -->
-  <section class="block manifesto" id="manifesto">
-    <div class="wrap">
-      <div class="manifesto-grid">
-        <div>
-          <h2 style="font-size:clamp(28px,3.4vw,44px);letter-spacing:-0.03em;line-height:1.02;font-weight:600;margin:0 0 16px">
-            The boundaries<br><span class="serif">are the value.</span>
-          </h2>
-          <p style="color:var(--muted);font-size:14px;max-width:360px;line-height:1.5;margin:0">
-            Every feature WideEye doesn't have was a choice. The shape of the app is what's left when you remove everything an image viewer doesn't need.
-          </p>
-          <p class="quote" style="font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-size:24px;line-height:1.2;letter-spacing:-0.01em;color:var(--fg);margin:32px 0 8px;max-width:360px">
-            &ldquo;The window <span class="accent">remembers its place;</span> Incognito forgets the rest.&rdquo;
-          </p>
-          <p class="mono" style="font-size:11px;color:var(--muted);letter-spacing:0.04em">— design principle №1</p>
-        </div>
-
-        <ul class="manifesto-list">
-          <li><span class="num">01</span><span class="strike">No editing, no filters, no crop</span><span class="why">It's a viewer.</span></li>
-          <li><span class="num">02</span><span class="strike">No rename, no export, no edits</span><span class="why">Delete is opt-in, Trash only, and ⌘Z undoes it.</span></li>
-          <li><span class="num">03</span><span class="strike">No AI, no tagging, no faces</span><span class="why">Your photos are not training data.</span></li>
-          <li><span class="num">04</span><span class="strike">No cloud, no sync, no account</span><span class="why">There is nothing to sign into.</span></li>
-          <li><span class="num">05</span><span class="strike">No analytics, no telemetry, no network</span><span class="why">It does not phone home.</span></li>
-          <li><span class="num">06</span><span class="strike">No history</span><span class="why">Last folder only, or nothing in Incognito mode.</span></li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- ───────── Shortcuts + Privacy ───────── -->
-  <section class="block" id="shortcuts">
-    <div class="wrap">
-      <div class="sp-grid">
-        <!-- Keyboard side -->
-        <div>
-          <h2 style="font-size:clamp(24px,2.6vw,32px);letter-spacing:-0.03em;line-height:1.05;font-weight:600;margin:0 0 16px">
-            No menus.<br><span class="serif">No mouse hunting.</span>
-          </h2>
-
-          <div class="kbmap" style="padding:20px">
-            <div class="kbmap-rows">
-              <div class="kbmap-row">
-                <button class="kbmap-key" data-k="Esc">Esc</button>
-                <button class="kbmap-key" data-k="1">1<span class="badge">1</span></button>
-                <button class="kbmap-key" data-k="2">2<span class="badge">2</span></button>
-                <button class="kbmap-key" data-k="3">3<span class="badge">3</span></button>
-                <button class="kbmap-key" data-k="5">5<span class="badge">5</span></button>
+            <aside id="we-exif-panel" class="we-exif-panel" aria-label="EXIF metadata" hidden>
+              <div class="we-exif-head">
+                <strong>Image details</strong>
+                <button id="we-exif-close" class="we-exif-close" type="button" aria-label="Close EXIF inspector">Esc</button>
               </div>
-              <div class="kbmap-row">
-                <button class="kbmap-key mod" data-k="Q">Q</button>
-                <button class="kbmap-key mod" data-k="W">W</button>
-                <button class="kbmap-key" data-k="I">I</button>
-                <button class="kbmap-key mod" data-k="O">O</button>
-              </div>
-              <div class="kbmap-row">
-                <button class="kbmap-key mod" data-k="A">A</button>
-                <button class="kbmap-key" data-k="S">S</button>
-                <button class="kbmap-key" data-k="F">F</button>
-                <button class="kbmap-key" data-k="↑">↑</button>
-              </div>
-              <div class="kbmap-row">
-                <button class="kbmap-key" data-k="←">←</button>
-                <button class="kbmap-key" data-k="↓">↓</button>
-                <button class="kbmap-key" data-k="→">→</button>
-                <button class="kbmap-key xwide" data-k="Space">Space</button>
-              </div>
-              <div class="kbmap-row">
-                <button class="kbmap-key wide" data-k="⌘O">⌘O</button>
-                <button class="kbmap-key wide" data-k="⌘W">⌘W</button>
-                <button class="kbmap-key wide" data-k="⌘Q">⌘Q</button>
-                <button class="kbmap-key wide" data-k="Home">Home</button>
-                <button class="kbmap-key wide" data-k="End">End</button>
-              </div>
-            </div>
-            <div class="kbmap-readout">Hover any key to see what it does.</div>
+              <dl class="we-exif-dl">
+                <dt>Camera</dt><dd id="exif-camera">Sony A7R V</dd>
+                <dt>Lens</dt><dd id="exif-lens">FE 16-35mm f/2.8 GM</dd>
+                <dt>Focal length</dt><dd id="exif-focal">20 mm</dd>
+                <dt>ISO</dt><dd id="exif-iso">1600</dd>
+                <dt>Aperture</dt><dd id="exif-aperture">f/2.8</dd>
+                <dt>Shutter</dt><dd id="exif-shutter">8 s</dd>
+                <dt>Dimensions</dt><dd id="exif-dimensions">6336 x 7920</dd>
+                <dt>Location</dt><dd id="exif-location">Snaefellsnes, IS</dd>
+                <dt>Captured</dt><dd id="exif-captured">2026-02-15</dd>
+              </dl>
+            </aside>
+
+            <noscript>
+              <img class="we-noscript-img" src="/pane-3panel.jpg" width="1800" height="665" alt="WideEye three-pane layout on an ultrawide display.">
+            </noscript>
           </div>
 
-          <p style="margin-top:12px;font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace">
-            <a href="/shortcuts.html" style="color:var(--muted)">See the full reference →</a>
-          </p>
+          <div class="we-hud">
+            <div id="we-filmstrip" class="we-filmstrip" aria-label="Folder thumbnails"></div>
+            <div class="we-hud-bar">
+              <span id="we-hud-file" class="we-hud-file">aurora-kirkjufell.jpg</span>
+              <span id="we-hud-count" class="we-hud-count">4 / 7</span>
+              <span class="we-hud-folder">~/Pictures/Iceland</span>
+            </div>
+          </div>
         </div>
 
-        <!-- Privacy side -->
-        <div>
-          <h2 style="font-size:clamp(24px,2.6vw,32px);letter-spacing:-0.03em;line-height:1.05;font-weight:600;margin:0 0 16px">
-            Nothing leaves<br><span class="serif">the machine.</span>
-          </h2>
-          <p style="color:var(--fg-2);font-size:15px;line-height:1.5;margin:0 0 20px;max-width:460px">
-            No accounts. No telemetry. No background uploads. WideEye reads your folder and shows your photos. That's the entire data flow.
-          </p>
-
-          <div class="privacy-diagram">
-            <div class="node live">Your folder</div>
-            <div class="arrow">→</div>
-            <div class="node live">WideEye<br>(local)</div>
-            <div class="arrow x">&nbsp;</div>
-            <div class="node dead">Cloud</div>
+        <div class="we-controls">
+          <div class="we-controls-left">
+            <div class="segmented" role="radiogroup" aria-label="Pane count">
+              <button type="button" role="radio" aria-checked="false" data-pane-value="1">1 pane</button>
+              <button type="button" role="radio" aria-checked="false" data-pane-value="2">2 panes</button>
+              <button type="button" role="radio" aria-checked="true" data-pane-value="3">3 panes</button>
+              <button type="button" role="radio" aria-checked="false" data-pane-value="5">5 panes</button>
+            </div>
+            <div class="we-toggle-group" role="group" aria-label="Navigation">
+              <button id="we-btn-prev" class="we-ctrl-btn" type="button" aria-label="Previous image">Prev</button>
+              <button id="we-btn-next" class="we-ctrl-btn" type="button" aria-label="Next image">Next</button>
+            </div>
           </div>
 
-          <div class="netlog">
-            <div class="netlog-head">
-              <span class="dot"></span>
-              <span class="mono">network.log</span>
-              <span class="mono netlog-meta">live · Little Snitch verifiable</span>
+          <div class="we-controls-right">
+            <div class="we-toggle-group" role="group" aria-label="Viewer panels">
+              <button id="we-btn-exif" class="we-ctrl-btn" type="button" aria-pressed="false">EXIF (I)</button>
+              <button id="we-btn-thumbs" class="we-ctrl-btn" type="button" aria-pressed="true">Thumbnails (B)</button>
+              <button id="we-btn-slideshow" class="we-ctrl-btn" type="button" aria-pressed="false">Slideshow (P)</button>
+              <button id="we-btn-fullscreen" class="we-ctrl-btn" type="button" aria-pressed="false">Fullscreen (F)</button>
             </div>
-            <div class="netlog-body mono">
-              <div class="netlog-row"><span class="k">requests on launch</span><span class="v zero">0</span></div>
-              <div class="netlog-row"><span class="k">requests in normal use</span><span class="v zero">0</span></div>
-              <div class="netlog-row"><span class="k">domains contacted</span><span class="v zero">—</span></div>
-              <div class="netlog-row"><span class="k">background daemons</span><span class="v zero">—</span></div>
+          </div>
+        </div>
+        <p id="we-stage-hint" class="we-stage-hint" aria-live="polite">Try keys 1, 2, 3, 5, arrow keys, I, B, P, or F.</p>
+      </div>
+    </section>
+
+    <section class="band" id="features" aria-labelledby="craft-title">
+      <div class="shell">
+        <div class="band-head">
+          <h2 id="craft-title">Everything a viewer needs. Nothing it does not.</h2>
+          <p>WideEye turns wide horizontal space into adjacent photo context instead of empty black bars or sprawling toolbars.</p>
+        </div>
+
+        <div class="craft-grid">
+          <article class="craft-cell">
+            <div>
+              <h3>Fill the width of your monitor</h3>
+              <p>Three-pane is the default on 21:9 and 32:9 screens, keeping the previous and next frames beside the active image. Press 1, 2, 3, or 5 to reflow layouts in place.</p>
             </div>
+            <svg class="craft-schematic" viewBox="0 0 480 96" width="480" height="96" role="img" aria-label="Geometric comparison of 1-pane, 2-pane, 3-pane, and 5-pane layouts">
+              <g transform="translate(18,14)">
+                <rect x="26" y="6" width="38" height="48" rx="3" fill="#6EE7C8"/>
+                <text x="45" y="67" fill="#98A6B8" font-size="10" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">1 pane</text>
+              </g>
+              <g transform="translate(128,14)">
+                <rect x="10" y="8" width="34" height="44" rx="3" fill="#6EE7C8"/>
+                <rect x="48" y="8" width="34" height="44" rx="3" fill="#2A384D"/>
+                <text x="46" y="67" fill="#98A6B8" font-size="10" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">2 panes</text>
+              </g>
+              <g transform="translate(238,14)">
+                <rect x="4" y="14" width="24" height="32" rx="3" fill="#2A384D"/>
+                <rect x="32" y="6" width="36" height="48" rx="3" fill="#6EE7C8"/>
+                <rect x="72" y="14" width="24" height="32" rx="3" fill="#2A384D"/>
+                <text x="50" y="67" fill="#98A6B8" font-size="10" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">3 panes</text>
+              </g>
+              <g transform="translate(358,14)">
+                <rect x="0" y="20" width="14" height="20" rx="2" fill="#1B2534"/>
+                <rect x="17" y="14" width="20" height="28" rx="2" fill="#2A384D"/>
+                <rect x="40" y="8" width="30" height="40" rx="3" fill="#6EE7C8"/>
+                <rect x="73" y="14" width="20" height="28" rx="2" fill="#2A384D"/>
+                <rect x="96" y="20" width="14" height="20" rx="2" fill="#1B2534"/>
+                <text x="55" y="67" fill="#98A6B8" font-size="10" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">5 panes</text>
+              </g>
+            </svg>
+          </article>
+
+          <article class="craft-cell">
+            <div>
+              <h3>Keep your hands on the keyboard</h3>
+              <p>Step with arrow keys or Space, jump ten frames with Shift + arrows, toggle thumbnails with B, start a slideshow with P, or enter fullscreen with F. Drop a folder onto the Dock icon or press Cmd+O to open.</p>
+              <a class="craft-link" href="/shortcuts.html">Browse all shortcuts</a>
+            </div>
+          </article>
+
+          <article class="craft-cell">
+            <div>
+              <h3>Inspect metadata without altering files</h3>
+              <p>Press I to reveal camera, lens, exposure, ISO, focal length, and capture date right over the frame. Need to cull a shot? Opt-in Move to Trash sends files to macOS Trash and puts them back with Cmd+Z.</p>
+            </div>
+          </article>
+
+          <article class="craft-cell">
+            <div>
+              <h3>Run completely offline</h3>
+              <p>WideEye makes zero network requests and requires no account. Turn on Incognito mode in Settings to stop saving even the last opened folder bookmark, erasing the saved path immediately.</p>
+              <a class="craft-link" href="/privacy.html">Read the privacy policy</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="shortcuts" aria-labelledby="shortcuts-title">
+      <div class="shell">
+        <div class="band-head">
+          <h2 id="shortcuts-title">Every shortcut in reach</h2>
+          <p>Bare keys handle everyday browsing. Command modifiers appear only for system file actions.</p>
+        </div>
+
+        <div class="shortcut-toolbar">
+          <p id="shortcut-readout" class="shortcut-readout" aria-live="polite">Press a shortcut key or click any row to inspect it.</p>
+        </div>
+
+        <div class="shortcut-groups">
+          <div class="shortcut-group">
+            <h3>Navigate</h3>
+            <div class="shortcut-list">
+              <button type="button" class="shortcut-row" data-shortcut-ids="ArrowLeft,ArrowRight" data-shortcut-label="Left / Right">
+                <span>Previous or next image</span>
+                <span class="shortcut-keys"><kbd>←</kbd><kbd>→</kbd></span>
+              </button>
+              <button type="button" class="shortcut-row" data-shortcut-ids="Space" data-shortcut-label="Space">
+                <span>Next image</span>
+                <span class="shortcut-keys"><kbd>Space</kbd></span>
+              </button>
+              <button type="button" class="shortcut-row" data-shortcut-ids="ShiftArrowLeft,ShiftArrowRight" data-shortcut-label="Shift + Left / Right">
+                <span>Jump by ten</span>
+                <span class="shortcut-keys"><kbd>⇧←</kbd><kbd>⇧→</kbd></span>
+              </button>
+              <button type="button" class="shortcut-row" data-shortcut-ids="Home,End" data-shortcut-label="Home / End">
+                <span>First or last image</span>
+                <span class="shortcut-keys"><kbd>Home</kbd><kbd>End</kbd></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="shortcut-group">
+            <h3>Layout &amp; view</h3>
+            <div class="shortcut-list">
+              <button type="button" class="shortcut-row" data-shortcut-ids="1,2,3,5" data-shortcut-label="1 / 2 / 3 / 5">
+                <span>Switch pane count</span>
+                <span class="shortcut-keys"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>5</kbd></span>
+              </button>
+              <button type="button" class="shortcut-row" data-shortcut-ids="i" data-shortcut-label="I">
+                <span>Toggle EXIF inspector</span>
+                <span class="shortcut-keys"><kbd>I</kbd></span>
+              </button>
+              <button type="button" class="shortcut-row" data-shortcut-ids="b" data-shortcut-label="B">
+                <span>Toggle thumbnails</span>
+                <span class="shortcut-keys"><kbd>B</kbd></span>
+              </button>
+              <button type="button" class="shortcut-row" data-shortcut-ids="f,Escape" data-shortcut-label="F / Esc">
+                <span>Fullscreen (Esc exits or quits)</span>
+                <span class="shortcut-keys"><kbd>F</kbd><kbd>Esc</kbd></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="shortcut-group">
+            <h3>Slideshow &amp; folder</h3>
+            <div class="shortcut-list">
+              <button type="button" class="shortcut-row" data-shortcut-ids="p" data-shortcut-label="P">
+                <span>Start or stop slideshow</span>
+                <span class="shortcut-keys"><kbd>P</kbd></span>
+              </button>
+              <button type="button" class="shortcut-row" data-shortcut-ids="r" data-shortcut-label="R">
+                <span>Refresh folder</span>
+                <span class="shortcut-keys"><kbd>R</kbd></span>
+              </button>
+              <button type="button" class="shortcut-row" data-shortcut-ids="MetaO" data-shortcut-label="Cmd + O">
+                <span>Open folder</span>
+                <span class="shortcut-keys"><kbd>⌘O</kbd></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="shortcut-group">
+            <h3>Files</h3>
+            <div class="shortcut-list">
+              <button type="button" class="shortcut-row" data-shortcut-ids="Backspace" data-shortcut-label="Delete">
+                <span>Move to Trash (if enabled in Settings)</span>
+                <span class="shortcut-keys"><kbd>⌫</kbd></span>
+              </button>
+              <button type="button" class="shortcut-row" data-shortcut-ids="MetaZ" data-shortcut-label="Cmd + Z">
+                <span>Put back the last trashed image</span>
+                <span class="shortcut-keys"><kbd>⌘Z</kbd></span>
+              </button>
+              <button type="button" class="shortcut-row" data-shortcut-ids="ShiftMetaR" data-shortcut-label="Shift + Cmd + R">
+                <span>Reveal in Finder</span>
+                <span class="shortcut-keys"><kbd>⇧⌘R</kbd></span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <p class="section-foot-link"><a href="/shortcuts.html">Open full keyboard reference</a></p>
+      </div>
+    </section>
+
+    <section class="band" id="boundaries" aria-labelledby="boundaries-title">
+      <div class="shell">
+        <div class="band-head">
+          <h2 id="boundaries-title">Intentional boundaries</h2>
+          <p>Every capability left out keeps the viewer fast, predictable, and focused on looking at photographs.</p>
+        </div>
+
+        <div class="boundaries-list">
+          <div class="boundary-item">
+            <h3>No editing or filters</h3>
+            <p>WideEye never alters pixels, crops, or color profiles on disk.</p>
+          </div>
+          <div class="boundary-item">
+            <h3>Opt-in Trash only</h3>
+            <p>No rename or export workflows. Delete is off by default, uses Trash, and undoes with Cmd+Z.</p>
+          </div>
+          <div class="boundary-item">
+            <h3>No AI or face scanning</h3>
+            <p>Zero background indexing, object recognition, or cloud model calls.</p>
+          </div>
+          <div class="boundary-item">
+            <h3>No accounts or sync</h3>
+            <p>Nothing to sign into and no remote library to manage.</p>
+          </div>
+          <div class="boundary-item">
+            <h3>No analytics or network calls</h3>
+            <p>WideEye works completely offline without telemetry or update pings.</p>
+          </div>
+          <div class="boundary-item">
+            <h3>No browsing history</h3>
+            <p>Remembers only window geometry and your last folder, or nothing at all in Incognito mode.</p>
           </div>
         </div>
       </div>
+    </section>
+
+    <section class="band band-closing" aria-labelledby="closing-title">
+      <div class="shell">
+        <div class="band-head">
+          <h2 id="closing-title">Made for wide screens and quiet focus.</h2>
+          <p>Drop a folder, choose your pane count, and browse without distractions.</p>
+        </div>
+        <a class="cta-btn" href="mailto:support@getwideeye.com?subject=WideEye%20launch%20updates&amp;body=Let%20me%20know%20when%20WideEye%20launches%20on%20the%20Mac%20App%20Store.">Get notified at launch</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <div class="footer-brand">
+        <img src="/icon-96.png" width="22" height="22" alt="">
+        <span>WideEye</span>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="/shortcuts.html">Shortcuts</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/support.html">Support</a>
+        <a href="/credits.html">Credits</a>
+        <a href="mailto:support@getwideeye.com">support@getwideeye.com</a>
+      </nav>
+      <small class="footer-copy">© 2026 WideEye</small>
     </div>
-  </section>
-
-</main>
-
-<footer class="site">
-  <div class="row mini">
-    <div class="footer-brand">
-      <img src="icon.png" alt="">
-      <b>WideEye</b>
-    </div>
-    <div class="footer-links mono">
-      <a href="/privacy.html">Privacy</a>
-      <a href="/support.html">Support</a>
-      <a href="/credits.html">Credits</a>
-      <a href="mailto:support@getwideeye.com">support@getwideeye.com</a>
-    </div>
-    <span class="mono" style="color:var(--muted-2);font-size:12px">© 2026</span>
-  </div>
-</footer>
-
-<script src="we-app.js" defer></script>
-
+  </footer>
 </body>
 </html>

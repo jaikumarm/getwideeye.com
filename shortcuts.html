@@ -1,104 +1,178 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Shortcuts — WideEye</title>
-  <meta name="description" content="Every keyboard shortcut in WideEye, by group.">
-  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-  <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
-  <meta property="og:title" content="Shortcuts — WideEye">
-  <meta property="og:description" content="Every keyboard shortcut in WideEye, by group.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shortcuts · WideEye</title>
+  <meta name="description" content="Every keyboard shortcut in WideEye, grouped by navigation, layout, view, and file actions.">
+  <meta name="theme-color" content="#070A0F">
+  <link rel="canonical" href="https://getwideeye.com/shortcuts.html">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="WideEye">
+  <meta property="og:title" content="Shortcuts · WideEye">
+  <meta property="og:description" content="Every keyboard shortcut in WideEye, grouped by navigation, layout, view, and file actions.">
   <meta property="og:image" content="https://getwideeye.com/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:type" content="image/png">
   <meta property="og:url" content="https://getwideeye.com/shortcuts.html">
   <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/site.js"></script>
 </head>
 <body>
+  <div id="top-sentinel" aria-hidden="true"></div>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-<header class="site">
-  <div class="wrap">
-    <a href="/" class="brand">
-      <img src="icon.png" alt="">
-      WideEye
-    </a>
-    <nav>
-      <a href="/shortcuts.html">Shortcuts</a>
-      <a href="/privacy.html">Privacy</a>
-      <a href="/support.html">Support</a>
-      <a href="/credits.html">Credits</a>
-    </nav>
-  </div>
-</header>
-
-<main>
-  <section class="shortcuts-page">
-    <div class="wrap">
-      <h1>Keyboard shortcuts</h1>
-      <p class="meta">Every action in WideEye, by key. Bare keys are the everyday ones; <kbd>⌘</kbd> appears only where the menu insists.</p>
-      <div class="shortcut-groups">
-        <div class="shortcut-group">
-          <h2>Navigate</h2>
-          <dl>
-            <dt><kbd>←</kbd> / <kbd>→</kbd></dt><dd>Previous / next</dd>
-            <dt><kbd>Space</kbd></dt><dd>Next image</dd>
-            <dt><kbd>⇧←</kbd> / <kbd>⇧→</kbd></dt><dd>Jump by ten</dd>
-            <dt><kbd>Home</kbd> / <kbd>End</kbd></dt><dd>First / last</dd>
-          </dl>
-        </div>
-        <div class="shortcut-group">
-          <h2>Layout</h2>
-          <dl>
-            <dt><kbd>1</kbd></dt><dd>Single pane</dd>
-            <dt><kbd>2</kbd></dt><dd>Two panes</dd>
-            <dt><kbd>3</kbd></dt><dd>Three panes</dd>
-            <dt><kbd>5</kbd></dt><dd>Five panes</dd>
-          </dl>
-        </div>
-        <div class="shortcut-group">
-          <h2>View</h2>
-          <dl>
-            <dt><kbd>I</kbd></dt><dd>Toggle EXIF</dd>
-            <dt><kbd>B</kbd></dt><dd>Toggle thumbnails</dd>
-            <dt><kbd>F</kbd></dt><dd>Fullscreen</dd>
-            <dt><kbd>Esc</kbd></dt><dd>Close overlay / exit fullscreen (quits if enabled in Settings)</dd>
-          </dl>
-        </div>
-        <div class="shortcut-group">
-          <h2>Files &amp; slideshow</h2>
-          <dl>
-            <dt><kbd>P</kbd></dt><dd>Start / stop slideshow</dd>
-            <dt><kbd>R</kbd></dt><dd>Refresh folder</dd>
-            <dt><kbd>⌘O</kbd></dt><dd>Open folder…</dd>
-            <dt><kbd>⌫</kbd></dt><dd>Move to Trash (if enabled in Settings)</dd>
-            <dt><kbd>⌘Z</kbd></dt><dd>Put back the last trashed image</dd>
-            <dt><kbd>⇧⌘R</kbd></dt><dd>Reveal in Finder</dd>
-          </dl>
-        </div>
-      </div>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/">
+        <img src="/icon-96.png" width="28" height="28" alt="">
+        WideEye
+      </a>
+      <nav class="header-nav" aria-label="Main">
+        <a href="/shortcuts.html" aria-current="page">Shortcuts</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/support.html">Support</a>
+      </nav>
     </div>
-  </section>
-</main>
+  </header>
 
-<footer class="site">
-  <div class="wrap">
-    <div>© 2026 WideEye</div>
-    <nav>
-      <a href="/shortcuts.html">Shortcuts</a>
-      <a href="/privacy.html">Privacy</a>
-      <a href="/support.html">Support</a>
-      <a href="/credits.html">Credits</a>
-    </nav>
-  </div>
-</footer>
+  <main id="main" class="shell page-shell">
+    <h1>Keyboard shortcuts</h1>
+    <p class="page-intro">Every action in WideEye, grouped by function. Bare keys handle everyday navigation; Command appears only where system menus require it.</p>
 
+    <div class="shortcut-toolbar shortcuts-page-toolbar">
+      <div class="segmented" role="radiogroup" aria-label="Filter shortcut groups">
+        <button type="button" role="radio" aria-checked="true" data-shortcut-filter="all">All</button>
+        <button type="button" role="radio" aria-checked="false" data-shortcut-filter="navigate">Navigate</button>
+        <button type="button" role="radio" aria-checked="false" data-shortcut-filter="layout">Layout</button>
+        <button type="button" role="radio" aria-checked="false" data-shortcut-filter="view">View</button>
+        <button type="button" role="radio" aria-checked="false" data-shortcut-filter="files">Files</button>
+      </div>
+      <p id="shortcut-readout" class="shortcut-readout" aria-live="polite">Press any key on your keyboard or click a row to test it.</p>
+    </div>
+
+    <div class="shortcut-groups">
+      <section class="shortcut-group" data-group="navigate" aria-labelledby="group-navigate">
+        <h3 id="group-navigate">Navigate</h3>
+        <div class="shortcut-list">
+          <button type="button" class="shortcut-row" data-shortcut-ids="ArrowLeft,ArrowRight" data-shortcut-label="Left / Right">
+            <span>Previous or next image</span>
+            <span class="shortcut-keys"><kbd>←</kbd><kbd>→</kbd></span>
+          </button>
+          <button type="button" class="shortcut-row" data-shortcut-ids="Space" data-shortcut-label="Space">
+            <span>Next image</span>
+            <span class="shortcut-keys"><kbd>Space</kbd></span>
+          </button>
+          <button type="button" class="shortcut-row" data-shortcut-ids="ShiftArrowLeft,ShiftArrowRight" data-shortcut-label="Shift + Left / Right">
+            <span>Jump by ten</span>
+            <span class="shortcut-keys"><kbd>⇧←</kbd><kbd>⇧→</kbd></span>
+          </button>
+          <button type="button" class="shortcut-row" data-shortcut-ids="Home,End" data-shortcut-label="Home / End">
+            <span>First or last image</span>
+            <span class="shortcut-keys"><kbd>Home</kbd><kbd>End</kbd></span>
+          </button>
+        </div>
+      </section>
+
+      <section class="shortcut-group" data-group="layout" aria-labelledby="group-layout">
+        <h3 id="group-layout">Layout</h3>
+        <div class="shortcut-list">
+          <button type="button" class="shortcut-row" data-shortcut-id="1" data-shortcut-label="1">
+            <span>Single pane</span>
+            <span class="shortcut-keys"><kbd>1</kbd></span>
+          </button>
+          <button type="button" class="shortcut-row" data-shortcut-id="2" data-shortcut-label="2">
+            <span>Two panes</span>
+            <span class="shortcut-keys"><kbd>2</kbd></span>
+          </button>
+          <button type="button" class="shortcut-row" data-shortcut-id="3" data-shortcut-label="3">
+            <span>Three panes</span>
+            <span class="shortcut-keys"><kbd>3</kbd></span>
+          </button>
+          <button type="button" class="shortcut-row" data-shortcut-id="5" data-shortcut-label="5">
+            <span>Five panes</span>
+            <span class="shortcut-keys"><kbd>5</kbd></span>
+          </button>
+        </div>
+      </section>
+
+      <section class="shortcut-group" data-group="view" aria-labelledby="group-view">
+        <h3 id="group-view">View</h3>
+        <div class="shortcut-list">
+          <button type="button" class="shortcut-row" data-shortcut-id="i" data-shortcut-label="I">
+            <span>Toggle EXIF</span>
+            <span class="shortcut-keys"><kbd>I</kbd></span>
+          </button>
+          <button type="button" class="shortcut-row" data-shortcut-id="b" data-shortcut-label="B">
+            <span>Toggle thumbnails</span>
+            <span class="shortcut-keys"><kbd>B</kbd></span>
+          </button>
+          <button type="button" class="shortcut-row" data-shortcut-id="f" data-shortcut-label="F">
+            <span>Fullscreen</span>
+            <span class="shortcut-keys"><kbd>F</kbd></span>
+          </button>
+          <button type="button" class="shortcut-row" data-shortcut-id="Escape" data-shortcut-label="Esc">
+            <span>Close overlay or exit fullscreen (quits if enabled in Settings)</span>
+            <span class="shortcut-keys"><kbd>Esc</kbd></span>
+          </button>
+        </div>
+      </section>
+
+      <section class="shortcut-group" data-group="files" aria-labelledby="group-files">
+        <h3 id="group-files">Files and slideshow</h3>
+        <div class="shortcut-list">
+          <button type="button" class="shortcut-row" data-shortcut-id="p" data-shortcut-label="P">
+            <span>Start or stop slideshow</span>
+            <span class="shortcut-keys"><kbd>P</kbd></span>
+          </button>
+          <button type="button" class="shortcut-row" data-shortcut-id="r" data-shortcut-label="R">
+            <span>Refresh folder</span>
+            <span class="shortcut-keys"><kbd>R</kbd></span>
+          </button>
+          <button type="button" class="shortcut-row" data-shortcut-id="MetaO" data-shortcut-label="Cmd + O">
+            <span>Open folder</span>
+            <span class="shortcut-keys"><kbd>⌘O</kbd></span>
+          </button>
+          <button type="button" class="shortcut-row" data-shortcut-id="Backspace" data-shortcut-label="Delete">
+            <span>Move to Trash (if enabled in Settings)</span>
+            <span class="shortcut-keys"><kbd>⌫</kbd></span>
+          </button>
+          <button type="button" class="shortcut-row" data-shortcut-id="MetaZ" data-shortcut-label="Cmd + Z">
+            <span>Put back the last trashed image</span>
+            <span class="shortcut-keys"><kbd>⌘Z</kbd></span>
+          </button>
+          <button type="button" class="shortcut-row" data-shortcut-id="ShiftMetaR" data-shortcut-label="Shift + Cmd + R">
+            <span>Reveal in Finder</span>
+            <span class="shortcut-keys"><kbd>⇧⌘R</kbd></span>
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <div class="footer-brand">
+        <img src="/icon-96.png" width="22" height="22" alt="">
+        <span>WideEye</span>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="/shortcuts.html" aria-current="page">Shortcuts</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/support.html">Support</a>
+        <a href="/credits.html">Credits</a>
+        <a href="mailto:support@getwideeye.com">support@getwideeye.com</a>
+      </nav>
+      <small class="footer-copy">© 2026 WideEye</small>
+    </div>
+  </footer>
 </body>
 </html>

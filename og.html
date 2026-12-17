@@ -1,82 +1,130 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="robots" content="noindex">
-  <title>WideEye — OG card</title>
+  <title>WideEye · OG card</title>
   <style>
-    html, body { margin: 0; padding: 0; background: #0a0a0a; }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #070A0F;
+    }
     .og {
       width: 1200px;
       height: 630px;
-      box-sizing: border-box;
-      background: #0a0a0a;
-      color: #f5f5f5;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+      padding: 46px 72px 44px;
+      background-color: #070A0F;
+      background-image:
+        radial-gradient(ellipse 75% 65% at 50% 0%, rgba(110, 231, 200, 0.14), rgba(90, 124, 246, 0.08) 45%, transparent 72%);
+      color: #F2F6FA;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
       -webkit-font-smoothing: antialiased;
-      text-rendering: optimizeLegibility;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
       position: relative;
+      overflow: hidden;
+    }
+    .og-top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .og-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 20px;
     }
     .og img.icon {
-      width: 144px;
-      height: 144px;
-      border-radius: 32px;
-      margin-bottom: 36px;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+      width: 78px;
+      height: 78px;
+      border-radius: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
     }
     .og h1 {
-      margin: 0 0 20px;
-      font-size: 104px;
+      margin: 0;
+      font-size: 68px;
       line-height: 1;
-      letter-spacing: -0.035em;
+      letter-spacing: -0.04em;
       font-weight: 700;
     }
     .og .tag {
-      margin: 0 0 56px;
-      font-size: 32px;
-      color: #8a8a8a;
-      letter-spacing: -0.005em;
+      margin: 14px 0 0;
+      font-size: 27px;
+      color: #98A6B8;
+      letter-spacing: -0.015em;
     }
-    .og .panes {
+    .og-panes {
       display: flex;
-      gap: 8px;
       align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 20px 32px;
+      border: 1px solid #223044;
+      border-radius: 16px;
+      background: #000000;
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.78);
     }
-    .og .pane {
-      background: #1a1a1a;
-      border: 1px solid #1f1f1f;
-      border-radius: 4px;
+    .og-pane {
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #06080B;
+      flex: 0 0 auto;
     }
-    .og .pane.s { width: 36px; height: 22px; }
-    .og .pane.m { width: 60px; height: 36px; }
-    .og .pane.l { width: 180px; height: 108px; background: linear-gradient(135deg, #1f1f1f, #2a2a2a); }
-    .og .domain {
+    .og-pane img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .og-pane.outer {
+      width: 82px;
+      height: 102px;
+      opacity: 0.65;
+    }
+    .og-pane.inner {
+      width: 128px;
+      height: 160px;
+      opacity: 0.88;
+    }
+    .og-pane.center {
+      width: 186px;
+      height: 232px;
+      border-color: rgba(110, 231, 200, 0.6);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.8);
+    }
+    .og-domain {
       position: absolute;
-      bottom: 36px;
-      right: 44px;
+      bottom: 20px;
+      right: 32px;
       font-size: 18px;
-      color: #4a4a4a;
-      letter-spacing: 0.01em;
+      color: #98A6B8;
+      letter-spacing: -0.01em;
     }
   </style>
 </head>
 <body>
   <div class="og">
-    <img src="icon.png" class="icon" alt="">
-    <h1>WideEye</h1>
-    <p class="tag">The image viewer for ultrawide displays.</p>
-    <div class="panes">
-      <div class="pane s"></div>
-      <div class="pane m"></div>
-      <div class="pane l"></div>
-      <div class="pane m"></div>
-      <div class="pane s"></div>
+    <div class="og-top">
+      <div class="og-brand">
+        <img src="icon.png" class="icon" alt="">
+        <h1>WideEye</h1>
+      </div>
+      <p class="tag">Image viewer for ultrawide displays</p>
     </div>
-    <span class="domain">getwideeye.com</span>
+    <div class="og-panes">
+      <div class="og-pane outer"><img src="img/photo-02.jpg" alt=""></div>
+      <div class="og-pane inner"><img src="img/photo-03.jpg" alt=""></div>
+      <div class="og-pane center"><img src="img/photo-04.jpg" alt=""></div>
+      <div class="og-pane inner"><img src="img/photo-05.jpg" alt=""></div>
+      <div class="og-pane outer"><img src="img/photo-06.jpg" alt=""></div>
+    </div>
+    <span class="og-domain">getwideeye.com</span>
   </div>
 </body>
 </html>
